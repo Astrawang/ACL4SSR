@@ -1,0 +1,56 @@
+# Docker 用 Clash.Meta / Mihomo 配置模板
+# 基于 Clash/MetaClashConfig.yml；使用 Docker TUN 时，容器通常还需要
+# 配置 NET_ADMIN 权限并挂载 /dev/net/tun，具体请按部署环境调整。
+
+# 混合端口（HTTP 和 SOCKS5）
+mixed-port: 7890
+
+# 允许局域网连接
+allow-lan: true
+bind-address: "*"
+
+# 规则模式
+mode: rule
+log-level: info
+
+# Clash RESTful API
+external-controller: "0.0.0.0:9090"
+
+# DNS
+dns:
+  enable: true
+  listen: 127.0.0.1:1053
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+  nameserver:
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+
+# TUN：Docker 中请确认容器拥有创建 TUN 设备和配置路由所需权限
+tun:
+  enable: true
+  auto-route: true
+  auto-detect-interface: true
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+  route-exclude-address:
+    - 223.5.5.5/32
+    - 8.8.8.8/32
+    - 114.114.114.114/32
+
+# 流量嗅探
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
